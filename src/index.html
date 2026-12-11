@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0d10">
+<meta name="robots" content="noindex">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:image" content="media/attract.jpg">
+<link rel="icon" href="media/tiktok-note.svg">
+<link rel="stylesheet" href="game.css">
+<!-- The build replaces this line with the build key, copy.js, the texture and model parts, then game.js (all classic
+     scripts, so the page also runs from file://). -->
+<!--SCRIPTS-->
+</head>
+<body>
+<div id="boot" role="status">
+  <div class="bootCard">
+    <strong class="bootTitle"></strong>
+    <div class="bootBar"><i></i></div>
+    <small class="bootLine"></small>
+  </div>
+</div>
+<script>
+  // Boot curtain: words come from copy.js; each texture part reports in, the game lifts the curtain when it is drawn.
+  (function(){
+    var boot=document.getElementById('boot'),bar=boot.querySelector('.bootBar i'),done=0;
+    boot.querySelector('.bootTitle').textContent=window.COPY.cbt.title;
+    boot.querySelector('.bootLine').textContent=window.COPY.chrome.loading;
+    window.CBT_PART=function(){done++;bar.style.width=Math.round(90*done/window.CBT_PARTS)+'%';};
+    window.CBT_BOOTED=function(){if(!boot.isConnected||boot.classList.contains('done'))return;bar.style.width='100%';boot.classList.add('done');setTimeout(function(){boot.remove();},700);};
+    addEventListener('load',function(){setTimeout(window.CBT_BOOTED,15000);}); // never leave the curtain down if a texture stalls
+  })();
+</script>
+<nav id="nav"></nav>
+<header id="header"></header>
+<main>
+<aside id="how"></aside>
+<section id="phone">
+<div id="view"></div>
+<div id="host"></div>
+<div id="live"></div>
+<img id="cam" alt="">
+<div id="overlay" aria-live="polite"></div>
+<div id="hud"></div>
+<div id="event"></div>
+<div id="giftAlert"></div>
+<div id="hearts"></div>
+<div id="comments"></div>
+<div id="mobileVotes"></div>
+<div id="bar"></div>
+<div id="tray" hidden></div>
+</section>
+<aside id="controls"></aside>
+</main>
+</body>
+</html>

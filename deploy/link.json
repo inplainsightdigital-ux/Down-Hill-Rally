@@ -1,0 +1,11 @@
+{
+  "host": "demo.thearlab.com",
+  "slug": "chat-built-this",
+  "name": "TikTok LIVE",
+  "url": "https://demo.thearlab.com/chat-built-this/",
+  "password_protected": true,
+  "first_deploy": "2026-12-11",
+  "build_key": "92ba96b42e",
+  "package": "npm run check, copy dist to deploy/pkg, py -3 tools/view_only.py lock --no-pack --dir deploy/pkg (ARLAB-BRAIN), then the deploy_deck uploader on deploy/pkg",
+  "deck_pack_missing": "No supporting deck or Download menu (Google Slides, PowerPoint, PDF) yet, as on the TikTok LIVE Games hub this game came from (RULE 20)."
+}
