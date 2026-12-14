@@ -1,0 +1,18 @@
+{
+  "client": "theARlab x TikTok LIVE",
+  "campaign": "The LIVE Arcade",
+  "type": "Immersive Link",
+  "slug": "tiktok-live-arcade",
+  "studio": "theARlab",
+  "kit": "genz",
+  "accentHex": "FE2C55",
+  "accent2Hex": "25F4EE",
+  "accentInkHex": "FFFFFF",
+  "palette": {"ground": "0A0A0D", "paper": "16161B", "ink": "FFFFFF", "pink": "FE2C55", "cyan": "25F4EE", "violet": "7A5CFF", "mute": "B8B8C0", "line": "2C2C34"},
+  "osd": {"family":"TikTok Sans", "file":"assets/fonts/TikTokSans-Regular.ttf"},
+  "faces": {
+    "display": {"family":"Bungee", "file":"assets/fonts/Bungee-Regular.ttf", "lh":1.0, "caps":true, "singleWeight":true},
+    "body": {"family":"TikTok Sans", "file":"assets/fonts/TikTokSans-Regular.ttf", "bold":"assets/fonts/TikTokSans-Bold.ttf"},
+    "micro": {"family":"TikTok Sans", "file":"assets/fonts/TikTokSans-Regular.ttf", "bold":"assets/fonts/TikTokSans-Bold.ttf"}
+  }
+}

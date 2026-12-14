@@ -1,0 +1,40 @@
+{
+  "_note": "The supporting deck (RULE 20): the link recapped in 15 slides, in the link's look and the link's words. Every `use` names a field of link/copy.js, so a line changed there changes here on the next build (RULE 13). The only words written here are under `words`: the summary and a few labels the link does not carry. They are candidates until Youcef accepts them. No money, no making schedule (RULE 9), no slide numbers (RULE 7). Emoji do not render in the deck faces, so the deck shows the link's pictures instead.",
+  "meta": {
+    "title": "The LIVE Arcade . theARlab x TikTok LIVE",
+    "link": "https://demo.thearlab.com/tiktok-live-arcade/",
+    "shown": "demo.thearlab.com/tiktok-live-arcade"
+  },
+  "words": {
+    "summary_label": "What this is",
+    "summary": [
+      "Games built for TikTok LIVE by theARlab: chat plays, the streamer survives.",
+      "Area 51 Jailbreak: the streamer guards the last ice cream shop on Earth while every comment sends an escapee at it.",
+      "Chat Built This: chat builds a cart out of junk, one vote at a time, and the streamer rides it downhill.",
+      "Game three is in the lab. Both games open from the link with the password (ask theARlab for it)."
+    ],
+    "lineup_label": "The lineup",
+    "gifts_label": "Gifts in the game",
+    "levels_label": "Three levels each",
+    "links_label": "Test them",
+    "pass_label": "Password",
+    "link_label": "The whole arcade, moving"
+  },
+  "slides": [
+    {"id": "summary", "layout": "summary", "use": ["words.summary_label", "intro.title", "words.summary"], "picture": "The link's opening beat at 1920x1080."},
+    {"id": "lineup", "layout": "lineup", "use": ["words.lineup_label", "lobby.title", "lobby.cards"], "picture": "Three cards: the A51 cover, the CBT card, a question mark tile."},
+    {"id": "a51", "layout": "wideHero", "use": ["a51.kicker", "a51.title", "a51.line"], "picture": "a51-cover, full width."},
+    {"id": "a51-film", "layout": "film", "use": ["a51.film_kicker", "a51.film_title", "a51.story_title"], "picture": "The intro film: a loop in the HTML, a GIF in Google Slides."},
+    {"id": "a51-story", "layout": "story", "use": ["a51.story_kicker", "a51.story", "a51.win", "a51.lose"], "picture": "The four comic pages."},
+    {"id": "a51-how", "layout": "sides", "use": ["a51.how_kicker", "a51.how_title", "a51.sides", "a51.how_foot", "a51.loop", "a51.loop_note"], "picture": "a51-play-1, the game running."},
+    {"id": "a51-cast", "layout": "cast", "use": ["a51.cast_kicker", "a51.cast_title", "a51.cast_line", "a51.cast", "a51.boss"], "picture": "The eleven escapee stickers with names."},
+    {"id": "a51-towers", "layout": "towers", "use": ["a51.towers_kicker", "a51.towers_title", "a51.towers", "words.levels_label"], "picture": "Three towers, three levels each."},
+    {"id": "a51-shop", "layout": "shop", "use": ["a51.shop_kicker", "a51.shop_title", "a51.states", "a51.gifts_title", "a51.gifts"], "picture": "The shop in its three states."},
+    {"id": "cbt", "layout": "phoneHero", "use": ["cbt.kicker", "cbt.title", "cbt.line"], "picture": "cbt-run in a phone frame at its own ratio."},
+    {"id": "cbt-how", "layout": "steps", "use": ["cbt.how_kicker", "cbt.how_title", "cbt.how", "cbt.hands_off"], "picture": "cbt-vote in a phone frame."},
+    {"id": "cbt-ride", "layout": "ride", "use": ["cbt.ride_kicker", "cbt.ride_title", "cbt.ride_line", "cbt.stages", "cbt.moments"], "picture": "cbt-run2 in a phone frame, the moments as stickers."},
+    {"id": "cbt-gifts", "layout": "giftRow", "use": ["cbt.gifts_kicker", "cbt.gifts_title", "cbt.gifts"], "picture": "The five gift cutouts."},
+    {"id": "soon", "layout": "soon", "use": ["soon.kicker", "soon.title", "soon.line", "soon.tag"], "picture": "A giant question mark."},
+    {"id": "links", "layout": "close", "use": ["words.links_label", "links.title", "links.games", "words.pass_label", "links.pass_value", "close.title", "close.line", "words.link_label", "ui.legal"], "picture": "None: the two links, the password and the close."}
+  ]
+}

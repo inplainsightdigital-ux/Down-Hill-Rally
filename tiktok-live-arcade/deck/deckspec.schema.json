@@ -1,0 +1,326 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://thearlab.com/deckspec.schema.json",
+  "title": "theARlab deck.spec.json (V3)",
+  "description": "The single source of truth for a house pitch deck. Consumed by deck.html (SLIDE_RENDERERS), make_pptx_editable.py (the native editable pptx), verify_pptx.py (G11), verify_layout.py (G12) and verify_assets.py (G13). Every surface reads THIS file, so the HTML preview and the file the client opens cannot drift. FOUR slide types: hero, seq, chapter, canvas. A composition that is not one of them is authored as a canvas, never as a fifth builder. The runtime contract lives in tools/lib/deck-schema.mjs (HOUSE_TYPES, TYPE_ALIASES, BRAND_FIELDS); this file is the published, human-readable copy of it.",
+  "type": "object",
+  "required": ["deck", "brand", "slides"],
+  "properties": {
+    "deck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["client", "campaign", "type"],
+      "description": "Who this is for and what it is. Feeds the pptx core properties and the browser tab.",
+      "properties": {
+        "client": { "type": "string", "description": "Client name, e.g. Etihad Airways." },
+        "campaign": { "type": "string", "description": "Campaign or project name." },
+        "type": { "type": "string", "description": "Deliverable type, e.g. Pitch Deck, Concept Deck, Credentials." },
+        "title": { "type": "string", "description": "The deck title. deck.html sets the browser tab and the preview hint from it; the builder writes it into the pptx core properties." },
+        "confidential": { "type": "boolean", "default": true, "description": "Shared for review only. Pair it with brand.confidentialityNote." },
+        "month": { "type": "string", "description": "e.g. September 2026." }
+      }
+    },
+
+    "brand": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["studio"],
+      "description": "The one seam between a client and the two renderers. Retheme a deck HERE, never by editing deck.html or make_pptx_editable.py: apply_brand() reads these keys and deckspec-compile.mjs stamps the three hexes into deck.html's :root on every compile. G13 then compares all three files and fails the build on drift. Logos stay ARLAB-only; the CLIENT's device is brand.mark, a path in this file.",
+      "properties": {
+        "studio": { "type": "string", "description": "The studio name. The running foot falls back to it." },
+        "site": { "type": "string" },
+        "base": { "type": "string", "description": "Home city." },
+        "contactEmail": { "type": "string" },
+        "contacts": {
+          "type": "array",
+          "description": "Named contacts for the close. Legacy field, kept so pre-V3 specs still validate.",
+          "items": { "type": "object" }
+        },
+        "confidentialityNote": { "type": "string" },
+        "footerLabel": { "type": "string", "description": "What the running foot says when a slide does not name its own. Defaults to studio." },
+        "accentHex": {
+          "type": "string",
+          "pattern": "^#?[0-9A-Fa-f]{6}$",
+          "description": "THE ONE POP. Stamped into deck.html as --accent and read by the builder as ACCENT. Default (no key) is the house green 08FF87."
+        },
+        "accent2Hex": {
+          "type": "string",
+          "pattern": "^#?[0-9A-Fa-f]{6}$",
+          "description": "The SECOND accent: the accent2 / red canvas token. Stamped as --accent2, read as ACCENT2."
+        },
+        "accentInkHex": {
+          "type": "string",
+          "pattern": "^#?[0-9A-Fa-f]{6}$",
+          "description": "The ink on the accent card, and the one value that says which way round that card reads. A light ink (a navy, maroon or forest accent) flips the ar|lab mark to its white cut on both surfaces. Stamped as --accent-ink, read as ACC_INK."
+        },
+        "mark": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The client's official mark as the footer device, bottom left. `dark` rides the dark and light slides, `accent` the accent cards, because a mark that reads on black usually dies on the accent. A missing file is not an error: it gives the foot label the margin back.",
+          "properties": {
+            "dark": { "type": "string", "description": "Deck-relative path, e.g. assets/brand/mark-dark.png." },
+            "accent": { "type": "string", "description": "Deck-relative path for the accent card." },
+            "h": { "type": "number", "default": 15, "description": "Height in points on the 960 x 540 page." }
+          }
+        },
+        "osd": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["family", "file"],
+          "description": "Swap the monospaced OSD face (the stamp, the frame numbers, the chapter counter). Declares exactly ONE family and ONE file: the face is treated as single weight on both surfaces.",
+          "properties": {
+            "family": { "type": "string", "description": "e.g. Space Mono." },
+            "file": { "type": "string", "description": "Deck-relative ttf path, e.g. assets/fonts/SpaceMono-Regular.ttf." }
+          }
+        },
+        "clientLockup": { "type": "string", "description": "Legacy cover lockup path. The V3 footer device is brand.mark." },
+        "clientLockupOnLight": { "type": "string", "description": "Legacy cover lockup for light slides." },
+        "faces": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The deck's own type (21 Oct 2026, promoted from the Aujan Rani Gen Z deck). Omit it and the deck is set in the four house faces (Boldonse, Space Grotesk, Poppins, Space Mono) exactly as before. With it, the builder's apply_faces() stages the files, measures at a 1000 unit em and shapes Arabic with HarfBuzz, and deck.html declares the faces at run time. The genz kit writes Lilita One / Lalezar / Tajawal. Each role is {family, file} (deck-relative ttf), plus `bold` for a body or micro face with a bold cut, or a bare family the builder already stages.",
+          "properties": {
+            "display": { "type": ["object", "string"], "description": "{family, file, lh}. lh is the display leading as a multiple of the size (1.42 Boldonse, 1.08 Lilita One): exact points in the pptx, --lh-display in deck.html." },
+            "arabic": { "type": ["object", "string"], "description": "{family, file}. A display run holding Arabic is set in it, right to left (a:cs + rtl in the pptx, the second family of --display in deck.html). Canvas face code `a` names it directly." },
+            "body": { "type": ["object", "string"], "description": "{family, file, bold?}." },
+            "micro": { "type": ["object", "string"], "description": "{family, file, bold?}." },
+            "weights": { "type": "object", "description": "deck.html only: {regular, bold}, the weights body copy asks for. Default with faces: 500 / 800." }
+          }
+        },
+        "kit": {
+          "enum": ["genz", "editorial", "house"],
+          "description": "The visual language the spec was composed in (brand.json `kit`, research/make_spec.py). deck.html reads it for motion: genz turns on the staggered pop-in of every canvas element."
+        }
+      }
+    },
+
+    "slides": {
+      "type": "array",
+      "minItems": 3,
+      "description": "The deck, in order. One object per slide. Three is the floor validateDeckSpec enforces: anything shorter is a fragment, not a deck.",
+      "items": {
+        "type": "object",
+        "required": ["type", "theme", "data"],
+        "properties": {
+          "type": {
+            "enum": ["hero", "seq", "chapter", "canvas", "mchero", "mcseq", "mcchapter", "mcfree"],
+            "description": "One of the four house types. mchero / mcseq / mcchapter / mcfree are the names these four shipped under first and render and build identically (TYPE_ALIASES)."
+          },
+          "theme": {
+            "enum": ["light", "dark", "accent"],
+            "description": "REQUIRED, with no default: validateDeckSpec rejects a slide that does not name one, because the two renderers would otherwise each pick their own. light = paper, dark = ink, accent = the brand card (its type is brand.accentInkHex)."
+          },
+          "foot": {
+            "type": "string",
+            "description": "The running foot label for THIS slide. Omit it to inherit brand.footerLabel; set it to the empty string to draw no foot at all."
+          },
+          "furn": {
+            "type": "boolean",
+            "default": true,
+            "description": "false draws no furniture at all on this slide: no ar|lab mark, no client mark, no running foot (every genz kit slide). Both renderers honour it."
+          },
+          "data": {
+            "type": "object",
+            "description": "The slide's own content. Its shape is set by `type`; see the four blocks below."
+          }
+        },
+        "allOf": [
+          {
+            "if": { "properties": { "type": { "enum": ["hero", "mchero"] } } },
+            "then": {
+              "properties": {
+                "data": {
+                  "type": "object",
+                  "required": ["media", "line"],
+                  "description": "HERO: one picture, one hook. The opening slide, a statement, a reference card, a payoff.",
+                  "properties": {
+                    "media": { "type": "string", "description": "Deck-relative path to the picture or loop." },
+                    "line": { "type": "string", "description": "The hook. Break it yourself with \\n; both surfaces break where you did." },
+                    "layout": {
+                      "enum": ["full", "cine", "left", "right"],
+                      "default": "full",
+                      "description": "full = bleed with a scrim. cine = a 7:3 band across the top with the line under it. left | right = a full-height panel at `ratio`, the copy on black beside it."
+                    },
+                    "tier": { "enum": ["hero", "statement", "title", "label"], "default": "statement", "description": "The display tier the line is set at." },
+                    "scrim": { "enum": ["bottom", "left", "full", "none"], "default": "bottom", "description": "layout full only: how the picture is veiled so type reads on it." },
+                    "align": { "enum": ["bl", "tl"], "default": "bl", "description": "layout full only: the copy block sits bottom left or top left." },
+                    "ratio": { "type": "string", "default": "3:4", "description": "layout left | right only: the panel's aspect, e.g. 3:4, 9:16, 1:1." },
+                    "kicker": { "type": "string", "description": "The caps label above the line." },
+                    "sub": { "type": "string", "description": "One lead paragraph under the line." },
+                    "date": { "type": "string", "description": "layout left | right only: an OSD date on the panel." },
+                    "credit": { "type": "string", "description": "layout full | cine only: the source credit, bottom right. RULE 5 wants a real one." },
+                    "mark": {
+                      "type": "object",
+                      "description": "layout full only: a brand mark above the kicker. Its file not being staged yet costs no space on either surface.",
+                      "properties": {
+                        "img": { "type": "string" },
+                        "h": { "type": "number", "default": 34, "description": "Height in points." }
+                      }
+                    },
+                    "stamp": { "$ref": "#/definitions/stamp" }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": { "properties": { "type": { "enum": ["seq", "mcseq"] } } },
+            "then": {
+              "properties": {
+                "data": {
+                  "type": "object",
+                  "required": ["line", "frames"],
+                  "description": "SEQ: how it works, in frames. One sentence per step; a step that needs a paragraph is two steps.",
+                  "properties": {
+                    "line": { "type": "string", "description": "The head, at title tier." },
+                    "kicker": { "type": "string" },
+                    "aspect": { "type": "string", "default": "3:4", "description": "ONE aspect for every frame: 4:3, 3:4, 9:16, 4:5, 1:1, 16:9, 2:3, 7:3, 3:2." },
+                    "join": {
+                      "description": "A symbol drawn in the gap between frames: arrow, plus, equal, times. A LIST gives one symbol per gap.",
+                      "oneOf": [
+                        { "enum": ["arrow", "plus", "equal", "times"] },
+                        { "type": "array", "items": { "type": "string" } }
+                      ]
+                    },
+                    "foot": { "type": "string", "description": "The sequence's own closing line, under the frames. Not the running footer (that is the slide's `foot`)." },
+                    "frames": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 8,
+                      "items": {
+                        "type": "object",
+                        "required": ["img"],
+                        "properties": {
+                          "img": { "type": "string", "description": "Deck-relative path, pre-cropped to `aspect`." },
+                          "n": { "type": "string", "description": "The step number, set in the accent, e.g. 01." },
+                          "t": { "type": "string", "description": "The step name, caps." },
+                          "d": { "type": "string", "description": "One sentence." }
+                        }
+                      }
+                    },
+                    "stamp": { "$ref": "#/definitions/stamp" }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": { "properties": { "type": { "enum": ["chapter", "mcchapter"] } } },
+            "then": {
+              "properties": {
+                "data": {
+                  "type": "object",
+                  "required": ["n", "name"],
+                  "description": "CHAPTER: the card on the accent that says where the room is. Counter, the name at hero tier, a hook, and the collect-all row with this chapter's box filled.",
+                  "properties": {
+                    "n": { "type": "integer", "minimum": 1, "description": "This chapter's number." },
+                    "total": { "type": "integer", "default": 5, "description": "How many chapters the deck has. Also the number of boxes in the labels row." },
+                    "name": { "type": "string", "description": "The chapter name. Break it with \\n." },
+                    "hook": { "type": "string", "description": "One line under the name, at label tier." },
+                    "labels": {
+                      "type": "array",
+                      "items": { "type": "string" },
+                      "description": "One short label per chapter, in order. Drawn as a row of boxes; this chapter's is filled."
+                    },
+                    "formatLabel": {
+                      "type": "string",
+                      "default": "",
+                      "description": "The OSD line above the labels row, e.g. THREE FORMATS. OPTIONAL, and its default is nothing: a label invented for the author rides every chapter card in the deck."
+                    },
+                    "all": { "type": "boolean", "description": "Fill every box and read the counter as total of total. The closing card." },
+                    "stamp": { "$ref": "#/definitions/stamp" }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": { "properties": { "type": { "enum": ["canvas", "mcfree"] } } },
+            "then": {
+              "properties": {
+                "data": {
+                  "type": "object",
+                  "required": ["els"],
+                  "description": "CANVAS: the escape hatch, and the reason there is no fifth type. Pictures, boxes and text runs at explicit POINTS on the 960 x 540 page, drawn in order. For compositions that ARE the idea: a camera roll, a contact sheet, a film strip, an equation. Compose one with a project-local layout script off the builder's own metrics rather than by eye.",
+                  "properties": {
+                    "els": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 120,
+                      "items": {
+                        "type": "object",
+                        "required": ["k"],
+                        "properties": {
+                          "k": { "enum": ["pic", "box", "txt"], "description": "pic = a picture, box = a fill and/or a rule, txt = a text block." },
+                          "x": { "type": "number", "description": "Points from the left edge of the 960 pt page." },
+                          "y": { "type": "number", "description": "Points from the top edge of the 540 pt page." },
+                          "w": { "type": "number" },
+                          "h": { "type": "number" },
+                          "img": { "type": "string", "description": "k pic: deck-relative path, pre-cropped to w x h." },
+                          "rnd": { "type": "number", "description": "k pic | box: corner radius as a fraction of the shorter side, e.g. 0.04 (0.5 makes a circle or a stadium)." },
+                          "rot": { "type": "number", "description": "Degrees, clockwise, about the element's own centre: the shape rotation in the pptx, the CSS rotate property in deck.html." },
+                          "fx": { "enum": ["bob", "wiggle", "pop", "jelly", "float", "spin", "blink", "drift"], "description": "deck.html only: a loop on this element; the pptx carries its motion in its GIFs. Every fx pops in first." },
+                          "delay": { "type": "number", "description": "deck.html only: seconds before the element pops in. Default 0.045 s times its index." },
+                          "fill": { "type": "string", "description": "k box: a colour token or a bare 6 digit hex." },
+                          "ln": { "type": "string", "description": "k box | pic: the outline colour." },
+                          "lw": { "type": "number", "default": 1, "description": "Outline width in points." },
+                          "t": { "type": "string", "description": "k txt: the copy. Break it with \\n." },
+                          "runs": {
+                            "type": "array",
+                            "description": "k txt: several coloured runs in one block, in place of `t`.",
+                            "items": {
+                              "type": "object",
+                              "properties": { "t": { "type": "string" }, "c": { "type": "string" } }
+                            }
+                          },
+                          "f": { "enum": ["d", "b", "o", "m", "a", "t"], "default": "b", "description": "The face: d display, b body, o osd, m micro, a Arabic display (brand.faces.arabic, else the display face), t body at the 1.35 genz leading." },
+                          "s": {
+                            "enum": ["hero", "statement", "bigstat", "title", "label", "lead", "body", "note", "header", "micro", "mega", "giga"],
+                            "default": "body",
+                            "description": "A tier off the ladder, never a loose number. mega (13 cqw, 124.8 pt) and giga (19 cqw, 182.4 pt) are canvas-only poster tiers."
+                          },
+                          "c": {
+                            "type": "string",
+                            "description": "A colour token (accent, accent2, red, accentink, paper, ink, grey1, grey2, grey3, lite, cell, rule, line) or a bare 6 digit hex."
+                          },
+                          "al": { "enum": ["l", "c", "r"], "default": "l", "description": "Horizontal alignment." },
+                          "an": { "enum": ["t", "m", "b"], "default": "t", "description": "Vertical anchor inside the box." },
+                          "lh": { "type": "number", "description": "Line height. Defaults to the face's own." },
+                          "sp": { "type": "number", "description": "Tracking, in em. A tracked line wraps WIDER in PowerPoint than it measures here, so size it with the tracking on." },
+                          "bold": { "type": "boolean", "description": "Body only; the display and osd faces ship one cut and the flag is dropped." }
+                        }
+                      }
+                    },
+                    "stamp": { "$ref": "#/definitions/stamp" }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+
+    "downloadPreference": {
+      "enum": ["optimised", "animated"],
+      "description": "Which pptx the Download button hands out first. `animated` leads with the full original when the deck's loops are the point."
+    },
+    "downloadParts": {
+      "type": "object",
+      "description": "A deck too big to send in one file is split into native parts from this same spec. See tools/build_deck_parts.mjs."
+    }
+  },
+
+  "definitions": {
+    "stamp": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "description": "The PLAY stamp, top right: a drawn triangle marking a reference we are showing. The REC stamp (and any year in a stamp) is purged by house rule (10 Oct 2026): `k: rec` still validates for old specs, but neither renderer draws it, and compose's STAMP_REC() returns null.",
+      "properties": {
+        "k": { "enum": ["play", "rec"], "default": "play" },
+        "t": { "type": "string", "description": "The word after PLAY or REC, e.g. REFERENCE." },
+        "tag": { "type": "string", "description": "A chip to the left of the glyph: outlined on PLAY, filled on REC." }
+      }
+    }
+  }
+}
